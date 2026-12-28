@@ -65,6 +65,7 @@ jobs:
           CAFE24_ACCESS_TOKEN_EXPIRES_AT: ${{ vars.CAFE24_ACCESS_TOKEN_EXPIRES_AT }}
           CAFE24_TARGET_KEYWORD: ${{ secrets.CAFE24_TARGET_KEYWORD }}
           DISCORD_WEBHOOK_URL_ORDERS: ${{ secrets.DISCORD_WEBHOOK_URL_ORDERS }}
+          DISCORD_WEBHOOK_URL_ORDERS_EXTRA: ${{ secrets.DISCORD_WEBHOOK_URL_ORDERS_EXTRA }}
           GH_PAT: ${{ secrets.GH_PAT }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           META_ACCESS_TOKEN: unused
