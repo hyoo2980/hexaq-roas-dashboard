@@ -144,7 +144,7 @@ def _mirror_embed(webhook_env: str, embed: dict):
         print(f"[WARN] {webhook_env}_EXTRA 전송 실패 ({type(e).__name__})")
 
 
-def send_alert(order_id: str, amount: float, cumulative: float, detail: str = "", pending: float = 0):
+def send_alert(order_id: str, amount: float, cumulative: float, detail: str = "", pending: float = 0, repeat: int = 0):
     if not WEBHOOK_URL:
         print("[WARN] DISCORD_WEBHOOK_URL_ORDERS 미설정")
         return
@@ -157,6 +157,8 @@ def send_alert(order_id: str, amount: float, cumulative: float, detail: str = ""
             {"name": "오늘 누적 결제금액", "value": f"{cumulative:,.0f}원", "inline": True},
         ],
     }
+    if repeat >= 2:
+        embed["fields"].append({"name": "🔁 재구매", "value": f"{repeat}번째 주문", "inline": False})
     if detail:
         embed["fields"].append({"name": "상세", "value": detail, "inline": False})
     # Discord 429 재시도
@@ -177,7 +179,7 @@ def send_alert(order_id: str, amount: float, cumulative: float, detail: str = ""
 # 주문 체크
 # ──────────────────────────────────────────────────────────────────
 def check_cafe24(today: str, seen: dict, cumulative: float, is_bootstrap: bool) -> tuple[int, float]:
-    from collectors.cafe24 import _is_target_item, alert_amount, fetch_orders, pending_amount
+    from collectors.cafe24 import _is_target_item, alert_amount, fetch_orders, pending_amount, repeat_order_number
 
     matched = []
     for o in sorted(fetch_orders(today), key=lambda o: o["order_id"]):
@@ -199,7 +201,7 @@ def check_cafe24(today: str, seen: dict, cumulative: float, is_bootstrap: bool) 
         cumulative += amount
         if not is_bootstrap:
             names = ", ".join(i.get("product_name", "") for i in target_items)
-            send_alert(o["order_id"], amount, cumulative, detail=names, pending=pending_amount(o))
+            send_alert(o["order_id"], amount, cumulative, detail=names, pending=pending_amount(o), repeat=repeat_order_number(o))
             new_count += 1
         seen[key] = amount
 
